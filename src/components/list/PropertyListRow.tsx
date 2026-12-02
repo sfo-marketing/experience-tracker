@@ -1,6 +1,6 @@
 import type { DraggableAttributes } from '@dnd-kit/core';
 import type { CSSProperties } from 'react';
-import type { PropertyRow } from '../../lib/supabase/types';
+import type { PropertyRow } from '../../lib/db/types';
 import { VisibilityToggle } from '../common/VisibilityToggle';
 
 interface PropertyListRowProps {

@@ -7,17 +7,17 @@ Each phase ends in a checkpoint — a concrete, testable state. Don't move to th
 ## Phase 0 — Project Setup
 
 - Init React app, repo, env config
-- Supabase project created, connection tested
+- Neon project created (Data API + Neon Auth enabled), connection tested
 - Mapbox account/token, GL JS installed and rendering a blank map
 - Install: PapaParse, SheetJS, @dnd-kit, Turf.js, pdf-lib
 
-**Checkpoint:** Blank React app loads a Mapbox map centered on a default city. Supabase client connects and can read/write a test row.
+**Checkpoint:** Blank React app loads a Mapbox map centered on a default city. Neon client connects (anonymous token) and can read/write a test row.
 
 ---
 
 ## Phase 1 — Data Foundation
 
-- Create `properties` table in Supabase per schema (id, building_name, address, lat, lng, sale_date, current_number, list_order, created_at)
+- Create `properties` table in Neon per schema (`neon/0001_create_properties.sql`) (id, building_name, address, lat, lng, sale_date, current_number, list_order, created_at)
 - Build CSV parser (PapaParse) → normalized row objects
 - Build XLSX parser (SheetJS) → normalized row objects
 - Build GeoJSON parser (native) → normalized row objects, pulling from Point feature properties
@@ -25,7 +25,7 @@ Each phase ends in a checkpoint — a concrete, testable state. Don't move to th
 - Column aliases accepted at parse time: `lng` / `long` / `lon` / `longitude` for longitude; `lat` / `latitude` for latitude (common in geocoded XLSX exports)
 - XLSX date cells: Excel serial numbers and JS `Date` objects are normalized to `YYYY-MM-DD` strings before validation
 - Preview table UI: show parsed rows, flag row-level errors (missing field, bad date format, bad lat/lng)
-- Confirm step → bulk insert to Supabase
+- Confirm step → bulk insert to Neon
 - Render inserted points on map as a symbol layer
 
 **Checkpoint:** Upload a CSV with 20 rows (2 intentionally broken — one missing sale_date, one bad lat/lng). Preview correctly flags both errors, blocks their insert, inserts the other 18. Points appear on map at correct coordinates. Repeat with XLSX and GeoJSON sample files.
@@ -63,7 +63,7 @@ Each phase ends in a checkpoint — a concrete, testable state. Don't move to th
 - Drag-to-reorder list (@dnd-kit): on drop, recompute `list_order` for affected rows, write `current_number` to match
 - Map symbol layer updates number labels live as list/order changes
 
-**Checkpoint:** Load 10 properties with distinct sale dates into bounds box. Click renumber — most recent sale gets 1, oldest gets 10, tie-break address confirmed with two same-date test rows. Manually drag-reorder two rows in the list — `current_number` updates to match new position and persists to Supabase. Click renumber again — confirm dialog appears before overwrite.
+**Checkpoint:** Load 10 properties with distinct sale dates into bounds box. Click renumber — most recent sale gets 1, oldest gets 10, tie-break address confirmed with two same-date test rows. Manually drag-reorder two rows in the list — `current_number` updates to match new position and persists to Neon. Click renumber again — confirm dialog appears before overwrite.
 
 ---
 
@@ -120,19 +120,19 @@ Each phase ends in a checkpoint — a concrete, testable state. Don't move to th
 - Declined matches (row unchecked, or a match downgraded) fall through to insert as a new property rather than being dropped
 - "Done" step reports both counts: properties added vs. properties updated
 
-**Checkpoint:** Re-upload the exact same dataset — every row matches by exact address, no field updates proposed (data is identical), 0 new properties, 0 actually applied. Re-upload with one address extended (e.g. missing a street suffix) and one building name extended — review step shows the address as a fuzzy match (unchecked by default) and the building name as an extend-type update on an exact match (also unchecked by default); confirming both and applying results in exactly those two fields updated in Supabase, zero duplicate rows, and all other existing rows byte-for-byte unchanged.
+**Checkpoint:** Re-upload the exact same dataset — every row matches by exact address, no field updates proposed (data is identical), 0 new properties, 0 actually applied. Re-upload with one address extended (e.g. missing a street suffix) and one building name extended — review step shows the address as a fuzzy match (unchecked by default) and the building name as an extend-type update on an exact match (also unchecked by default); confirming both and applying results in exactly those two fields updated in Neon, zero duplicate rows, and all other existing rows byte-for-byte unchanged.
 
 ---
 
 ## Phase 9 — Deployment *(added post-launch)*
 
-- **Hosting:** static SPA deployed to **GitHub Pages** via GitHub Actions (`.github/workflows/deploy.yml`)
-- **Base path:** `vite.config.ts` sets `base: '/experience-tracker/'` for project-site URL (`https://<user>.github.io/experience-tracker/`)
-- **Build-time env:** `VITE_*` secrets injected in the Actions workflow (Mapbox token, Supabase URL/anon key, optional style URL and default map center). These are baked into the JS bundle at build — not read at runtime on the server.
-- **Supabase:** hosted separately; run `supabase/migrations/0001_create_properties.sql` against the project before first use
-- **Mapbox token:** restrict allowed URLs to the GitHub Pages origin (and `localhost` for dev)
+- **Hosting:** static SPA on **Netlify**, built from the GitHub repo (`netlify.toml`); GitHub Actions (`.github/workflows/ci.yml`) runs tests + build on every push/PR
+- **Base path:** `vite.config.ts` sets `base: '/'`; `netlify.toml` rewrites all paths to `index.html`
+- **Build-time env:** `VITE_*` secrets set as Netlify site environment variables (per team) (Mapbox token, Neon Data API URL and Neon Auth URL, optional style URL and default map center). These are baked into the JS bundle at build — not read at runtime on the server.
+- **Neon:** hosted separately; run `neon/0001_create_properties.sql` against the project before first use (see `neon-backend.md`)
+- **Mapbox token:** restrict allowed URLs to the team's Netlify origin (and `localhost` for dev)
 
-**Checkpoint:** Push to `main` → Actions build succeeds → app loads at the Pages URL without the config-gate error screen. Map tiles load (token URL restriction correct). Import, renumber, and export all work against production Supabase.
+**Checkpoint:** Push to `main` → CI passes and Netlify deploys → app loads at the Netlify URL without the config-gate error screen. Map tiles load (token URL restriction correct). Import, renumber, and export all work against production Neon.
 
 ---
 
@@ -150,7 +150,7 @@ Each phase ends in a checkpoint — a concrete, testable state. Don't move to th
 
 - Show/Hide toggle buttons on each property list row (eye icon); hidden in-bounds rows move to a **Hidden** section so they can be shown again
 - Hidden properties are excluded from map markers, the visible in-bounds list count, numbering, and export (full pin exclusion — not dimmed)
-- Toggle state is session-scoped via `usePropertyVisibility` + `sessionStorage` (`property-visibility-v1`); not yet persisted to Supabase (shared hook is ready for 10b intake table)
+- Toggle state is session-scoped via `usePropertyVisibility` + `sessionStorage` (`property-visibility-v1`); not yet persisted to Neon (shared hook is ready for 10b intake table)
 
 **Checkpoint:** Toggle a property hidden in the list — its map pin disappears, it drops out of the in-bounds list count, and it is omitted from the next PDF export. Toggle back on — pin, list row, and export inclusion restore.
 
@@ -161,7 +161,7 @@ Each phase ends in a checkpoint — a concrete, testable state. Don't move to th
 - Per-row **show/hide** uses the shared `usePropertyVisibility` state from App (same toggles as the map workspace)
 - **Edit** switches the row to inline inputs for building name, address, lat, lng, sale_date; saves via `updatePropertyRecord` (lat/lng allowed here; match-review path still never proposes lat/lng overwrites)
 
-**Checkpoint:** Open Data intake — full property table loads from Supabase. Click "Add property," fill required fields, save — new row appears in table and as a map pin. Toggle a row hidden — pin and list entry disappear everywhere in the app. Re-upload flow still works alongside the table view.
+**Checkpoint:** Open Data intake — full property table loads from Neon. Click "Add property," fill required fields, save — new row appears in table and as a map pin. Toggle a row hidden — pin and list entry disappear everywhere in the app. Re-upload flow still works alongside the table view.
 
 ### 10c — Export property list as CSV/XLSX legend ✅
 
@@ -187,4 +187,4 @@ Each phase ends in a checkpoint — a concrete, testable state. Don't move to th
 - Hidden duplicates remain in the Data intake **All properties** table (and workspace Hidden section). The intake table **always shades superseded duplicate rows yellow** (whether currently hidden or shown) so already-loaded resales are visible at a glance; workspace Hidden rows use the same yellow when they are superseded duplicates
 - User can still unhide a duplicate manually. Inline table edits do **not** re-apply auto-hide (only the upload/import path does)
 
-**Checkpoint:** Open Data intake with existing resales already in Supabase — older sales at the same address are shaded yellow in the table even before a new upload. Upload/re-upload with two sale dates for one address — both rows exist; older sales are auto-hidden and yellow; newest stays visible on the map/list. Unhide an older row — it stays yellow in the intake table and can appear on the map again. Export/renumber ignore still-hidden duplicates.
+**Checkpoint:** Open Data intake with existing resales already in Neon — older sales at the same address are shaded yellow in the table even before a new upload. Upload/re-upload with two sale dates for one address — both rows exist; older sales are auto-hidden and yellow; newest stays visible on the map/list. Unhide an older row — it stays yellow in the intake table and can appear on the map again. Export/renumber ignore still-hidden duplicates.

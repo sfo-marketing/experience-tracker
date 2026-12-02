@@ -1,0 +1,20 @@
+# Netlify builds this repo straight from GitHub. Each team's site sets its own
+# environment variables (Site configuration → Environment variables); see
+# md/deployment-netlify.md.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: serve index.html for any non-file path.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

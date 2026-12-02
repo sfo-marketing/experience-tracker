@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Map as MapboxMap, GeoJSONSource } from 'mapbox-gl';
-import type { PropertyRow } from '../../lib/supabase/types';
+import type { PropertyRow } from '../../lib/db/types';
 import {
   PROPERTY_MARKERS_CIRCLE_LAYER_ID,
   PROPERTY_MARKERS_NUMBER_LAYER_ID,

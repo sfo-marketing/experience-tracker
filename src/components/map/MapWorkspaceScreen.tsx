@@ -13,7 +13,7 @@ import {
   filterVisibleProperties,
   partitionByVisibility,
 } from '../../lib/properties/visibility';
-import type { PropertyRow } from '../../lib/supabase/types';
+import type { PropertyRow } from '../../lib/db/types';
 import type { OrderAssignment } from '../../lib/numbering/numbering';
 import { PrintBoundsOverlay } from './PrintBoundsOverlay';
 import { PaperSizeToggle, PanningIndicator, RenumberButton, ZoomControls } from './MapControls';

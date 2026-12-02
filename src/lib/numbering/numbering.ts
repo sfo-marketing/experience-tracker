@@ -1,7 +1,7 @@
 export interface NumberableRow {
   id: string;
   address: string;
-  // Nullable at the DB layer (see supabase/migrations/0001_create_properties.sql);
+  // Nullable at the DB layer (see neon/0001_create_properties.sql);
   // app-layer intake validation guarantees it's set before insert, but the type
   // here stays honest about the schema rather than asserting it away.
   sale_date: string | null; // ISO date (YYYY-MM-DD)

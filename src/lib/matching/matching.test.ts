@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addressesMatch, isExactAddressMatch, normalizeAddress } from './addressMatch';
 import { computeFieldUpdates } from './diffProperties';
 import { matchUploadedRows } from './matchUploadedRows';
-import type { PropertyRow } from '../supabase/types';
+import type { PropertyRow } from '../db/types';
 import type { RawImportRow } from '../parsers/types';
 
 function property(overrides: Partial<PropertyRow> & { id: string }): PropertyRow {

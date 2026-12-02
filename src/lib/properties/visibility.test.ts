@@ -5,7 +5,7 @@ import {
   partitionByVisibility,
   serializeHiddenIds,
 } from './visibility';
-import type { PropertyRow } from '../supabase/types';
+import type { PropertyRow } from '../db/types';
 
 function row(id: string): PropertyRow {
   return {

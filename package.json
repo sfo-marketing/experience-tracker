@@ -14,7 +14,7 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
-    "@supabase/supabase-js": "^2.110.2",
+    "@neondatabase/neon-js": "^0.6.2-beta",
     "@turf/turf": "^7.3.5",
     "mapbox-gl": "^3.26.0",
     "papaparse": "^5.5.4",

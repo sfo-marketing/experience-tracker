@@ -1,6 +1,6 @@
 import type { RawImportRow } from '../parsers/types';
 import { validateRow } from '../parsers/validate';
-import type { NewPropertyInput } from '../supabase/types';
+import type { NewPropertyInput } from '../db/types';
 
 /** Form strings for create/edit rows on the Data intake property table. */
 export interface PropertyDraftFields {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as XLSX from 'xlsx';
 import { buildLegendCsv, buildLegendXlsx, toLegendRows } from './legendExport';
-import type { PropertyRow } from '../supabase/types';
+import type { PropertyRow } from '../db/types';
 
 function row(partial: Partial<PropertyRow> & Pick<PropertyRow, 'id' | 'address'>): PropertyRow {
   return {

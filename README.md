@@ -7,7 +7,7 @@ full feature spec.
 
 ## Stack
 
-Vite + React + TypeScript, Mapbox GL JS, Supabase, PapaParse/SheetJS, @dnd-kit,
+Vite + React + TypeScript, Mapbox GL JS, Neon (Postgres + Data API), PapaParse/SheetJS, @dnd-kit,
 Turf.js, pdf-lib.
 
 ## Setup
@@ -15,16 +15,22 @@ Turf.js, pdf-lib.
 1. `npm install`
 2. Copy `.env.example` to `.env.local` and fill in:
    - `VITE_MAPBOX_TOKEN` — from [account.mapbox.com/access-tokens](https://account.mapbox.com/access-tokens/)
-   - `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` — from your Supabase
-     project's **Project Settings → API**. Use the **anon/public** key, not
-     the service-role/secret key — this app is a client-side SPA, and
-     `VITE_`-prefixed env vars ship in the public browser bundle.
-3. Run the migration in `supabase/migrations/0001_create_properties.sql`
-   against your Supabase project (dashboard → SQL Editor → paste → Run).
+   - `VITE_NEON_DATA_API_URL` / `VITE_NEON_AUTH_URL` — from your Neon
+     project's **Data API** and **Auth** tabs (enable both). No secret key is
+     needed: the client fetches a short-lived anonymous token at runtime.
+     `VITE_`-prefixed vars ship in the public browser bundle.
+3. Run `neon/0001_create_properties.sql` against your Neon database
+   (Neon console → SQL Editor → paste → Run). See `md/neon-backend.md`.
 4. `npm run dev`
 
 If any required env var is missing, the app shows a setup screen instead of
 crash-looping.
+
+## Deploying for a team (Netlify)
+
+Source of truth is this GitHub repo; each team gets its **own Netlify site and
+its own Neon project**, so data never mixes. Step-by-step runbook:
+[`md/deployment-netlify.md`](md/deployment-netlify.md).
 
 ## Scripts
 
@@ -37,16 +43,16 @@ crash-looping.
 
 ## Project structure
 
-- `src/lib/numbering/` — pure sort/reorder logic (no React/Mapbox/Supabase
+- `src/lib/numbering/` — pure sort/reorder logic (no React/Mapbox/Neon
   imports), unit-tested
 - `src/lib/geometry/` — print-bounds box math, screen→geo polygon conversion,
   point-in-polygon containment
 - `src/lib/parsers/` — CSV/XLSX/GeoJSON import parsing + validation
 - `src/lib/export/` — Mapbox Static Images fetch, lat/lng→PDF projection,
   pdf-lib export pipeline
-- `src/lib/supabase/` — typed Supabase client + CRUD
+- `src/lib/db/` — Neon client (`@neondatabase/neon-js`) + CRUD
 - `src/components/` — intake, map workspace, property list, and export UI
-- `supabase/migrations/` — schema
+- `neon/` — schema (table, anonymous-role grants, RLS)
 - `public/sample-data/` — sample CSV/XLSX/GeoJSON fixtures (20 rows, 2
   intentionally invalid — missing sale date and out-of-range latitude) used
   by both the "Load sample file" button and the parser test suite

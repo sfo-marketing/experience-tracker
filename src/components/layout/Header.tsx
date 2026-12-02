@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { config } from '../../config/env';
 
 const tabBase: CSSProperties = {
   padding: '10px 16px',
@@ -61,14 +62,14 @@ export function Header({ screen, onNavigate, propertyCount }: HeaderProps) {
             fontSize: 16,
           }}
         >
-          C
+          {config.appTitle.charAt(0).toUpperCase()}
         </div>
         <div>
           <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-deep-blue)', lineHeight: 1.1 }}>
-            Property Numbering
+            {config.appTitle}
           </div>
           <div style={{ fontSize: 10.5, color: 'var(--color-fg-muted)', letterSpacing: '0.02em' }}>
-            Export Project
+            {config.appSubtitle}
           </div>
         </div>
       </div>

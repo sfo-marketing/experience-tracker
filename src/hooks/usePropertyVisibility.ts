@@ -15,7 +15,7 @@ function readStoredHiddenIds(): Set<string> {
 
 /**
  * Session-scoped per-property hide state. Persists in sessionStorage so a
- * refresh keeps toggles; not written to Supabase (see roadmap 10a / 10b).
+ * refresh keeps toggles; not written to Neon (see roadmap 10a / 10b).
  */
 export function usePropertyVisibility() {
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(readStoredHiddenIds);

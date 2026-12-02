@@ -8,7 +8,7 @@ import {
   seedRenumber,
   type OrderAssignment,
 } from '../lib/numbering/numbering';
-import type { PropertyRow } from '../lib/supabase/types';
+import type { PropertyRow } from '../lib/db/types';
 
 export function useRenumber(inBoundsRows: PropertyRow[], onApply: (updates: OrderAssignment[]) => void) {
   const [showConfirm, setShowConfirm] = useState(false);

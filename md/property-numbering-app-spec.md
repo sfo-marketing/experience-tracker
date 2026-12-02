@@ -4,20 +4,20 @@
 
 Map-based tool for numbering properties (1–XX) within a print-ready area, editing that numbering, and exporting an editable PDF map matching Letter or Tabloid dimensions. Admin intake via CSV/XLSX/GeoJSON populates the property dataset; the map and a synced side list let a user pan to a city area, define a print bounds box, auto-number what falls inside it by sale recency, hand-adjust order, and export.
 
-**Deployed at:** `https://bryanhinkle-cigi.github.io/experience-tracker/` (GitHub Pages, auto-deployed from `main` via GitHub Actions).
+**Deployment model:** team-agnostic template. Source lives on GitHub; each team gets its own Netlify site (built from the repo) and its own Neon project, so data is fully separate per team. See `deployment-netlify.md`.
 
 ## Stack
 
 - **Map:** Mapbox GL JS
 - **Frontend:** React + Vite + TypeScript
-- **Hosting:** GitHub Pages (static build from `dist/`, `base: '/experience-tracker/'`)
-- **Data layer:** Supabase — Postgres table for properties
+- **Hosting:** Netlify (static build from `dist/`, `base: '/'`, SPA redirect in `netlify.toml`); GitHub Actions runs CI only
+- **Data layer:** Neon — serverless Postgres exposed through the Neon Data API (PostgREST-compatible), queried with `@neondatabase/neon-js`; anonymous-role RLS, no login (see `neon-backend.md`)
 - **File intake:** PapaParse (CSV), SheetJS (XLSX), native JSON parse (GeoJSON)
 - **Drag reorder:** @dnd-kit
 - **Geometry math:** Turf.js (point-in-polygon, bounds containment)
 - **PDF export:** Hybrid — **high-res WYSIWYG raster basemap** (offscreen Mapbox render at 300 DPI, fitted to print-bounds bbox) + **vector** text/point layer (pdf-lib, Helvetica Bold standard font)
 
-## Data Model (Supabase)
+## Data Model (Neon Postgres)
 
 `properties` table:
 | field | type | notes |
@@ -34,7 +34,7 @@ Map-based tool for numbering properties (1–XX) within a print-ready area, edit
 ## Feature Breakdown
 
 **1) Admin intake (CSV/XLSX/GeoJSON)**
-Upload → parse client-side → validate required fields: **address, lat, lng, sale_date** (`building_name` is optional) → preview table with row-level errors → confirm (or match-review on re-upload) → bulk insert to Supabase. The Data intake view also shows an **All properties** table (`IntakePropertyTable`) of every loaded record with inline add/edit (same validation rules) and per-row show/hide shared with the map workspace. **Duplicate addresses** (same normalized address, different sale dates — resales) are kept as separate rows; on import completion, older sales are auto-hidden (not deleted), leaving the most recent sale visible. The intake table **always highlights superseded (older) duplicate rows in yellow**, whether hidden or shown, including for data already loaded before this behavior existed.
+Upload → parse client-side → validate required fields: **address, lat, lng, sale_date** (`building_name` is optional) → preview table with row-level errors → confirm (or match-review on re-upload) → bulk insert to Neon. The Data intake view also shows an **All properties** table (`IntakePropertyTable`) of every loaded record with inline add/edit (same validation rules) and per-row show/hide shared with the map workspace. **Duplicate addresses** (same normalized address, different sale dates — resales) are kept as separate rows; on import completion, older sales are auto-hidden (not deleted), leaving the most recent sale visible. The intake table **always highlights superseded (older) duplicate rows in yellow**, whether hidden or shown, including for data already loaded before this behavior existed.
 
 Parser notes:
 - GeoJSON path reads Point features, pulling `building_name`/`name`, `address`, and `sale_date` from feature properties.
@@ -95,13 +95,13 @@ Re-uploading a CSV/XLSX/GeoJSON no longer always inserts new rows. Each uploaded
 7. **Marker size/color are uniform across numbered and unnumbered pins** (a single size + single "in-bounds" color, not per-state), per explicit user preference — simpler mental model than customizing each of the four numbered/unnumbered × in/out-of-bounds combinations separately. The in-bounds/out-of-bounds color distinction itself was kept non-negotiable (out-of-bounds always renders in a fixed muted color) since it's load-bearing UI feedback, not just styling.
 8. **Map label categories (POI/building/street) are resolved by runtime pattern-matching against the live style**, not a hardcoded layer-id list — Mapbox doesn't guarantee stable layer ids across style versions or between the standard and satellite styles this app offers, so hardcoding would silently stop working on a style update.
 9. **Export basemap is high-res offscreen Mapbox render, not Static Images API or on-screen canvas crop** — renders a hidden map at 300 DPI (Letter) / capped high-res (Tabloid), preserving on-screen style state (satellite toggle, label visibility) while delivering print-quality basemap rasters. Property-marker layers are omitted from the basemap render; vector markers are drawn separately in the PDF.
-10. **GitHub Pages deployment** — `VITE_*` env vars are build-time secrets in GitHub Actions; Supabase and Mapbox remain external services. Vite `base` path must match the repo name for asset loading on project-site URLs.
+10. **One site + one Neon project per team** — no tenant column and no shared database. `VITE_*` env vars are set per Netlify site and baked in at build; swapping the env vars is the only difference between teams. Anonymous RLS cannot isolate tenants inside a shared database, so isolation is by project.
 
 ## Known Limitations
 
 - **PDF basemap resolution** is 300 DPI for Letter (2550×3300 px) and capped at 4096 px long edge for Tabloid (WebGL limit) — suitable for print, though Tabloid at full 300 DPI would exceed browser canvas limits. Vector number labels and point markers remain fully editable regardless.
 - **No auth** — this build intentionally has no user accounts; the header avatar is static UI chrome.
-- **Mapbox token** must allow the deployment origin in its URL restrictions; the anon Supabase key is public in the bundle (RLS policies govern data access).
+- **Mapbox token** must allow the deployment origin in its URL restrictions; the Neon Data API and Auth URLs are public in the bundle (the `anonymous`-role RLS policies govern data access).
 - **Geocoded imports with missing coordinates** still fail validation — rows with blank lat/lng are flagged in preview and cannot be inserted until coordinates are present in the source file.
 
 ## Planned Features

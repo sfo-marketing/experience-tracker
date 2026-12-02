@@ -5,8 +5,8 @@ import { MapWorkspaceScreen } from './components/map/MapWorkspaceScreen';
 import { DataIntakeScreen } from './components/intake/DataIntakeScreen';
 import { usePropertyVisibility } from './hooks/usePropertyVisibility';
 import { findSupersededDuplicateIds } from './lib/properties/duplicateAddresses';
-import { fetchAllProperties, bulkUpdateOrder } from './lib/supabase/properties';
-import type { PropertyRow } from './lib/supabase/types';
+import { fetchAllProperties, bulkUpdateOrder } from './lib/db/properties';
+import type { PropertyRow } from './lib/db/types';
 import type { OrderAssignment } from './lib/numbering/numbering';
 
 function AppShell() {

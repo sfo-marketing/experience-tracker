@@ -31,7 +31,7 @@ export function ConfigGate({ children }: { children: ReactNode }) {
         <h2 style={{ margin: '0 0 12px' }}>Missing configuration</h2>
         <p style={{ margin: '0 0 16px' }}>
           Copy <code>.env.example</code> to <code>.env.local</code> in the project root and fill in
-          your Mapbox and Supabase credentials, then restart the dev server.
+          your Mapbox and Neon credentials, then restart the dev server.
         </p>
         <div
           style={{

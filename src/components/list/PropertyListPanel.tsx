@@ -3,7 +3,7 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import type { CSSProperties } from 'react';
 import { exportLegendCsv, exportLegendXlsx } from '../../lib/export/legendExport';
-import type { PropertyRow } from '../../lib/supabase/types';
+import type { PropertyRow } from '../../lib/db/types';
 import { PropertyListRow } from './PropertyListRow';
 import { EmptyListState } from './EmptyListState';
 

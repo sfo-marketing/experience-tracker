@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx';
-import type { PropertyRow } from '../supabase/types';
+import type { PropertyRow } from '../db/types';
 
 export const LEGEND_COLUMNS = ['current_number', 'building_name', 'address', 'sale_date'] as const;
 

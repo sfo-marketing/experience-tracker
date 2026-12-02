@@ -1,4 +1,4 @@
-import type { PropertyRow } from '../supabase/types';
+import type { PropertyRow } from '../db/types';
 import type { RawImportRow } from '../parsers/types';
 import { addressesMatch, isExactAddressMatch } from './addressMatch';
 import { computeFieldUpdates, type FieldUpdate } from './diffProperties';

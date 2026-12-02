@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { getPropertiesInBounds } from '../lib/geometry/containment';
 import type { GeoPolygon } from '../types/domain';
-import type { PropertyRow } from '../lib/supabase/types';
+import type { PropertyRow } from '../lib/db/types';
 
 /**
  * boundsPolygon is only recomputed on moveend (see useBoundsBox), so this stays

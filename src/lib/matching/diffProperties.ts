@@ -1,4 +1,4 @@
-import type { PropertyRow } from '../supabase/types';
+import type { PropertyRow } from '../db/types';
 import type { RawImportRow } from '../parsers/types';
 
 export type UpdatableField = 'building_name' | 'address' | 'sale_date';

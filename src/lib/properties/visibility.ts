@@ -1,4 +1,4 @@
-import type { PropertyRow } from '../supabase/types';
+import type { PropertyRow } from '../db/types';
 
 export const PROPERTY_VISIBILITY_STORAGE_KEY = 'property-visibility-v1';
 

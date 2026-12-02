@@ -7,8 +7,8 @@ import {
   validatePropertyDraft,
   type PropertyDraftFields,
 } from '../../lib/properties/propertyDraft';
-import { bulkInsertProperties, updatePropertyRecord } from '../../lib/supabase/properties';
-import type { PropertyRow } from '../../lib/supabase/types';
+import { bulkInsertProperties, updatePropertyRecord } from '../../lib/db/properties';
+import type { PropertyRow } from '../../lib/db/types';
 
 const thStyle: CSSProperties = {
   background: 'var(--color-dark-blue)',
